@@ -1,12 +1,14 @@
 name: RCIL public availability
 on:
+  push:
+    paths: ['.github/workflows/live.yml']
   workflow_dispatch:
   deployment_status:
 permissions:
   contents: read
 jobs:
   public:
-    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -17,3 +19,4 @@ jobs:
           curl -fsSL --retry 3 --max-time 15 https://rcil-lab.vercel.app/news -o news.html
           grep -Fq 'Latest news' news.html
           if grep -Fq 'Content temporarily unavailable' news.html; then exit 1; fi
+
