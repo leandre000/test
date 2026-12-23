@@ -1,0 +1,26 @@
+name: Verify RCIL intake
+on:
+  push:
+    paths: [".github/workflows/intake-check.yml"]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check nine active forms and a single anonymous staff notification
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          const origin='https://rcil-lab.vercel.app'
+          for(const path of ['feedback','contact','apply/student','apply/companion','universities/register','research/collaborate','research/data/request','support/pledge','support/partner']){
+            const response=await fetch(origin+'/'+path)
+            assert.equal(response.status,200,path)
+            const page=await response.text()
+            assert.ok(page.includes('No automatic email') && !page.includes('<fieldset disabled'),path)
+            console.log('Active',path)
+          }
+          const response=await fetch(origin+'/api/intake',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({path:'feedback',website:'',id:'1b49a428-ebc3-4c46-9fda-402f707790ee',message:'RCIL automated delivery check. No action required.',consent:'on'})})
+          assert.equal(response.status,200,'Staff notification check')
+          assert.match((await response.json()).reference,/^[a-f0-9-]{36}$/)
+          JS
