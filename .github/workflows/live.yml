@@ -14,7 +14,7 @@ jobs:
     steps:
       - name: Verify public website from outside the local network
         run: |
-          curl -fsSL --retry 3 --max-time 15 https://rcil-lab.vercel.app/ -o homepage.html
+          curl -fsSL --retry 3 --connect-timeout 8 --max-time 20 -w "HTTP %{http_code} DNS %{time_namelookup}s TCP %{time_connect}s TLS %{time_appconnect}s total %{time_total}s\n" https://rcil-lab.vercel.app/ -o homepage.html
           grep -Fq 'Developing and enriching universities' homepage.html
           curl -fsSL --retry 3 --max-time 15 https://rcil-lab.vercel.app/news -o news.html
           grep -Fq 'Latest news' news.html
