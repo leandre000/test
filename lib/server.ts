@@ -1,12 +1,10 @@
+import { databaseConfig } from "./provider-config";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 const env = process.env;
+const config = databaseConfig(env);
 export const configured = () =>
-  !!(
-    env.SUPABASE_URL &&
-    env.SUPABASE_SERVER_SECRET_KEY &&
-    env.SUPABASE_PUBLISHABLE_KEY
-  );
+  !!(config.url && config.secret && config.publishable);
 export const ready = () =>
   configured() &&
   env.INTAKE_OPEN === "true" &&
@@ -23,12 +21,12 @@ export const ready = () =>
     env.VERCEL === "1"
   );
 export function db() {
-  return createClient(env.SUPABASE_URL!, env.SUPABASE_SERVER_SECRET_KEY!, {
+  return createClient(config.url!, config.secret!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
 export function auth() {
-  return createClient(env.SUPABASE_URL!, env.SUPABASE_PUBLISHABLE_KEY!, {
+  return createClient(config.url!, config.publishable!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
