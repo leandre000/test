@@ -1,0 +1,1 @@
+Keep source materials and credentials outside version control. Run the unit, migration and build checks described in README.md. Do not send real mail, publish sensitive content or enable production intake without RCIL approval. Preserve student authorship. Use current dates and meaningful commits.
