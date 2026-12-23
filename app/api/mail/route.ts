@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { brandedEmail } from "../../../lib/email-brand";
 import { db, ready } from "../../../lib/server";
 export const maxDuration = 60;
 export async function GET(req: Request) {
@@ -44,14 +45,7 @@ export async function GET(req: Request) {
                 ? "Response from our team"
                 : "Submission received"),
           text: message,
-          html:
-            "<h1>RCIL</h1><p>" +
-            message
-              .replaceAll("&", "&amp;")
-              .replaceAll("<", "&lt;")
-              .replaceAll(">", "&gt;")
-              .replaceAll("\n", "<br>") +
-            "</p>",
+          html: brandedEmail(message),
         },
         { idempotencyKey: job.id },
       );

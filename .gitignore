@@ -11,3 +11,5 @@ test-results/
 .local/
 pnpm-lock.yaml
 next-env.d.ts
+!/public/brand/rcil-logo.png
+!/public/brand/rcil-wordmark.png

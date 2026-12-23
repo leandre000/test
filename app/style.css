@@ -79,10 +79,16 @@ header {
   font-size: 14px;
 }
 .brand {
-  font-size: 31px;
-  letter-spacing: -1.7px;
-  color: var(--ink);
-  font-weight: 850;
+  width: fit-content;
+  max-width: 100%;
+}
+.brand img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+footer .brand {
+  margin-bottom: 28px;
 }
 nav {
   margin: auto;
@@ -444,11 +450,8 @@ footer .row {
     gap: 14px;
     height: 70px;
   }
-  .brand {
-    font-size: 26px;
-  }
-  .brand svg {
-    width: 34px;
+  header .brand img {
+    width: clamp(84px, 27vw, 112px);
   }
   .bar .btn {
     padding: 8px 14px;

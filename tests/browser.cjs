@@ -5,13 +5,24 @@ const assert = require("node:assert/strict");
   const { forms, pages } = await import("../lib/content.ts");
   const browser = await chromium.launch({ channel: "msedge", headless: true });
   try {
-    const page = await browser.newPage({ baseURL: "http://127.0.0.1:3000" });
+    const page = await browser.newPage({
+      baseURL: process.env.TEST_ORIGIN || "http://127.0.0.1:3000",
+    });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     for (const width of [1440, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/",{waitUntil:"networkidle"});
+      await page.goto("/", { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
+      assert.equal(await page.locator(".brand img").count(), 2);
+      assert(
+        await page
+          .locator(".brand img")
+          .evaluateAll((images) =>
+            images.every((img) => img.complete && img.naturalWidth > 0),
+          ),
+      );
+      assert((await page.locator("meta[property='og:image']").count()) > 0);
       await page.screenshot({ path: "docs/home-" + width + ".png" });
       await page.getByText("Challenge back", { exact: true }).first().click();
       await page.getByText(/You might argue/).waitFor({ timeout: 6000 });
@@ -66,4 +77,3 @@ const assert = require("node:assert/strict");
   console.error(e);
   process.exitCode = 1;
 });
-

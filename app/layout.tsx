@@ -2,6 +2,8 @@ import "./style.css";
 import { Heart, ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 export const metadata = {
+  metadataBase: new URL(process.env.APP_URL || "https://rcil-lab.vercel.app"),
+  twitter: { card: "summary_large_image", images: ["/opengraph-image.png"] },
   title: {
     default: "RCIL • Research Companionship and Intelligence Lab",
     template: "%s | RCIL",
@@ -17,23 +19,24 @@ const links = [
   ["News", "news"],
   ["AI platform", "ai-companion"],
 ];
-function Brand() {
+function Brand({ full = false }: { full?: boolean }) {
   return (
     <a className="brand" href="/">
-      <svg viewBox="0 0 48 48" width="44" aria-hidden>
-        <path
-          fill="#087873"
-          d="M2 10Q15 10 22 19V43Q14 35 2 35ZM46 10Q33 10 26 19V43Q34 35 46 35Z"
+      {full ? (
+        <img
+          src="/brand/rcil-logo.png"
+          width="400"
+          height="100"
+          alt="RCIL — Research Companionship and Intelligence Lab"
         />
-        <circle cx="24" cy="8" r="6" fill="#eca435" />
-        <path
-          stroke="white"
-          fill="none"
-          strokeWidth="2"
-          d="M6 21L18 27M42 21L30 27"
+      ) : (
+        <img
+          src="/brand/rcil-wordmark.png"
+          width="128"
+          height="40"
+          alt="RCIL home"
         />
-      </svg>
-      RCIL
+      )}
     </a>
   );
 }
@@ -92,8 +95,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <main id="main">{children}</main>
         <footer>
           <div className="wrap">
-            <Brand />
-            <p>Research Companionship and Intelligence Lab</p>
+            <Brand full />
             <div className="row">
               {[
                 "contact",

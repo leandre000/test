@@ -6,7 +6,7 @@ Use Node 24 and npm with the committed lockfile. Run `npm ci`, `npm test`, `npm 
 
 ## Design decisions
 
-The supplied review PDF and content specification guide public copy. The earlier HTML supplied visual direction. The twelve lessons are condensed adaptations with local worksheets. The studio is a preview. No source exports, student identities or confidential planning material belong in Git. Confirm the provisional book mark, policy text, program status and all published claims with RCIL.
+The supplied review PDF and content specification guide public copy. The earlier HTML supplied visual direction. The twelve lessons are condensed adaptations with local worksheets. The studio is a preview. No source exports, student identities or confidential planning material belong in Git. The supplied RCIL logo is published in public/brand with the full name and as a compact wordmark. Confirm policy text, program status and all published claims with RCIL.
 
 Next.js App Router and strict TypeScript handle rendering and server actions. CSS and a static SVG provide the primary visual design. Motion enhances feedback. The installation used npm after pnpm registry failures. No WebGPU scene, external analytics, payments, uploads or live AI are enabled.
 
@@ -32,3 +32,4 @@ To stop intake and dispatch set INTAKE_OPEN=false and redeploy. This pauses the 
 Apply 001_operations.sql then 002_staff_only.sql. On Vercel production set INTAKE_OPEN=staff_only, EMAIL_MODE=test, RCIL_EMAIL_FROM to RCIL <onboarding@resend.dev>, and both RCIL_REPLY_TO and RCIL_STAFF_NOTIFICATION_EMAIL to the Resend account inbox. Set APP_URL to the exact origin and RESEND_API_KEY to a sending-only secret. The production integration supplies Supabase credentials. A separate rate-limit key is derived from the private server key if RATE_LIMIT_HMAC_SECRET is absent.
 
 This mode supersedes the closed-preview instructions above. Intake saves before delivery. Only a reference, category and authenticated dashboard link go to staff. Receipt jobs remain suppressed. Replies through the console are disabled. Notifications retry immediately once, then on later submissions after two minutes for up to five claims within 23 hours. Check outbox and cases directly if mail is delayed. There is no scheduled worker in this mode. Disable by setting INTAKE_OPEN=false and redeploying.
+

@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { brandedEmail } from "./email-brand";
 import { db, staffOnly } from "./server";
 import { forms, known } from "./content";
 
@@ -38,6 +39,7 @@ export async function notifyStaff(reference: string) {
             subject:
               "RCIL • New submission • " + title + " • " + job.ref.slice(0, 8),
             text: message,
+            html: brandedEmail(message),
           },
           { idempotencyKey: job.job_id },
         );
