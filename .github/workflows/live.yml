@@ -20,3 +20,13 @@ jobs:
           grep -Fq 'Latest news' news.html
           if grep -Fq 'Content temporarily unavailable' news.html; then exit 1; fi
 
+      - name: Verify RCIL branding on the public deployment
+        run: |
+          grep -Fq '/brand/rcil-wordmark.png' homepage.html
+          grep -Fq '/brand/rcil-logo.png' homepage.html
+          grep -Fq 'og:image' homepage.html
+          if grep -Fq '/icon.svg' homepage.html; then exit 1; fi
+          for asset in brand/rcil-wordmark.png brand/rcil-logo.png icon.png apple-icon.png opengraph-image.png; do
+            curl -fsSL --retry 3 --max-time 15 "https://rcil-lab.vercel.app/$asset" -o asset.png
+            test "$(file --mime-type -b asset.png)" = image/png
+          done
