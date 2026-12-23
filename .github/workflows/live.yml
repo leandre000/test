@@ -30,3 +30,6 @@ jobs:
             curl -fsSL --retry 3 --max-time 15 "https://rcil-lab.vercel.app/$asset" -o asset.png
             test "$(file --mime-type -b asset.png)" = image/png
           done
+          grep -Fiq 'name="theme-color" content="#0d3b6b"' homepage.html
+          curl -fsSL --retry 3 --max-time 15 https://rcil-lab.vercel.app/field.svg -o field.svg
+          grep -Fiq '#74d54b' field.svg
