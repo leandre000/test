@@ -3,6 +3,7 @@
   box-sizing: border-box;
 }
 :root {
+  --font-sans: "Manrope Variable", Arial, sans-serif;
   --blue: #0d3b6b;
   --green: #74d54b;
   --ink: #102f50;
@@ -15,10 +16,7 @@ body {
   margin: 0;
   background: #fff;
   color: var(--ink);
-  font:
-    16px/1.6 "Manrope Variable",
-    Arial,
-    sans-serif;
+  font: 16px/1.6 var(--font-sans);
 }
 a,
 button,
@@ -185,9 +183,8 @@ i {
   display: inline-block;
   flex: none;
 }
-h1,
-h2,
-h3 {
+:is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-sans);
   letter-spacing: -0.052em;
   line-height: 1.08;
   margin: 22px 0;
@@ -196,13 +193,11 @@ h1 {
   font-size: clamp(46px, 5vw, 72px);
   font-weight: 780;
 }
-em {
-  font-family: Georgia, serif;
+:is(h1, h2, h3, h4, h5, h6) em {
+  font: inherit;
   color: var(--forest);
-  font-weight: 400;
 }
 .hero em {
-  font: inherit;
   white-space: nowrap;
 }
 p {

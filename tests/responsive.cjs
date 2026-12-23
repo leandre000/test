@@ -28,6 +28,18 @@ const assert = require("node:assert/strict");
         await page.setViewportSize({ width, height });
         const problems = await page.evaluate(() => {
           const problems = [];
+          for (const heading of document.querySelectorAll(
+            "h1,h2,h3,h4,h5,h6",
+          )) {
+            for (const node of [heading, ...heading.querySelectorAll("*")]) {
+              if (
+                !getComputedStyle(node).fontFamily.includes("Manrope Variable")
+              )
+                problems.push(
+                  "Unexpected heading font: " + heading.textContent,
+                );
+            }
+          }
           if (document.documentElement.scrollWidth > innerWidth)
             problems.push("page overflow");
           for (const el of document.querySelectorAll(
