@@ -17,10 +17,10 @@ apply:['Find your role','Choose the kind of support you need or the experience y
 universities:['Bring companionship to campus','Explore hosted fellows, training for your own university team or curriculum workshops with faculty. Agree on supervision boundaries and how progress will be evaluated before starting.','universities/register'],
 research:['Research in the field','Work with local partners to define a question. Combine interviews, observation and quantitative evidence, then check interpretations with participants.','research/collaborate','research/travel-to-transform','research/data'],
 'research/travel-to-transform':['Travel to Transform','Our fieldwork model starts with a question communities care about. Students plan consent, gather evidence and share findings back. No field trips are currently announced.','research/data','research/collaborate'],
-'research/data':['Research data catalogue','No datasets have been cleared for publication yet. You can describe your topic and intended use for individual review.','research/data/request'],
+'research/data':['Research data catalogue','You can describe your topic and intended use for individual review.','research/data/request'],
 support:['Fund the people and the tools','Support a student cohort, a companion’s time, training and curriculum development, or a laptop for research. Pledges record interest only.','support/partner'],
-cohorts:['Our Ambassadors to Ripple','We plan to share students’ research questions and what they learned along the way. No profiles have been approved for publication yet.','apply'],
-news:['Latest news','No announcements have been published yet. Explore the model behind our work.','what-we-do'],
+cohorts:['Our Ambassadors to Ripple','We plan to share students’ research questions and what they learned along the way.','apply'],
+news:['Latest news','Explore the model behind our work.','what-we-do'],
 learn:['Learn by doing','Use your own problem to practise planning, questioning and reviewing research.','learn/think-before-you-prompt','learn/research-studio'],
 'learn/think-before-you-prompt':['Think Before You Prompt','Product building, prompt engineering and ideation. Your worksheet stays in this tab unless you choose to save it. Avoid confidential information.'],
 'learn/research-studio':['Research studio','Lesson preview • Why good fixes often backfire. Think of a policy that improved a result at first. Who changed their behaviour in response? Sketch how that reaction could reverse the gain over time. Further lessons await review.','learn/think-before-you-prompt'],
@@ -30,3 +30,4 @@ terms:['Terms of use','Draft for review. You retain responsibility for your own 
 'academic-integrity':['Academic integrity','You choose the argument, check each reference and write every submission. We do not sell theses, ghostwrite, promise grades or replace supervisors. Follow your university’s disclosure rules.','feedback'],
 accessibility:['Accessibility','Use the skip link or Tab to move between controls. Let us know the page, assistive technology and difficulty if anything gets in your way.','feedback']}
 export const known=(obj:object,key:string)=>Object.hasOwn(obj,key)
+

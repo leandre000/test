@@ -1,4 +1,4 @@
-@import '@fontsource-variable/manrope/latin.css';
+@import '@fontsource-variable/manrope/index.css';
 *{box-sizing:border-box}
 :root{--ink:#172b31;--teal:#086d66;--line:#d6e1da;--mint:#e5f4ef}
 body{margin:0;background:#faf9f5;color:var(--ink);font:16px/1.6 'Manrope Variable',Arial,sans-serif}
@@ -57,3 +57,4 @@ footer .row{text-transform:capitalize}
 @media(max-width:1050px){nav{display:none}.mobile{display:block}.brand{margin-right:auto}.grid{gap:4%}.actions a{padding:10px 14px}}
 @media(max-width:830px){.grid{grid-template-columns:1fr;gap:40px;padding:48px 0}.hero:before{background-size:auto 65%;background-repeat:no-repeat}.grid h1{font-size:clamp(39px,8vw,60px)}.bar{gap:14px;height:70px}.brand{font-size:26px}.brand svg{width:34px}.bar .btn{padding:8px 14px}.donate{display:none}.eyebrow{font-size:10px;letter-spacing:1px}.minor{gap:12px}.center,.strip,.article,footer{padding:48px 0}.demo{padding:18px}.data span{display:none}.actions a{width:100%}p{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none}}
+
