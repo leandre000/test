@@ -1,8 +1,11 @@
+import { after } from "next/server";
+import { notifyStaff } from "../../../lib/staff-notice";
+export const maxDuration = 60;
 import { createHmac } from "node:crypto";
-import { db, ready } from "../../../lib/server";
+import { db, intakeOpen, staffOnly, rateKey } from "../../../lib/server";
 import { parseRequest } from "../../../lib/validate";
 export async function POST(req: Request) {
-  if (!ready()) return new Response(null, { status: 503 });
+  if (!intakeOpen()) return new Response(null, { status: 503 });
   if (
     req.headers.get("origin") !== process.env.APP_URL ||
     req.headers.get("content-type") !== "application/json"
@@ -13,18 +16,20 @@ export async function POST(req: Request) {
   const input = parseRequest(await req.json().catch(() => null));
   if (!input) return new Response(null, { status: 400 });
   const digest = (v: string) =>
-    createHmac("sha256", process.env.RATE_LIMIT_HMAC_SECRET!)
-      .update(v)
-      .digest("hex");
-  const { data, error } = await db().rpc("receive_case", {
-    payload: input,
-    ip_hash: digest(
-      req.headers.get("x-vercel-forwarded-for") ||
-        req.headers.get("x-forwarded-for") ||
-        "unknown",
-    ),
-    mail_hash: digest(input.email || input.id),
-  });
+    createHmac("sha256", rateKey()).update(v).digest("hex");
+  const { data, error } = await db().rpc(
+    staffOnly() ? "receive_staff_case" : "receive_case",
+    {
+      payload: input,
+      ip_hash: digest(
+        req.headers.get("x-vercel-forwarded-for") ||
+          req.headers.get("x-forwarded-for") ||
+          "unknown",
+      ),
+      mail_hash: digest(input.email || input.id),
+    },
+  );
+  if (!error && data && staffOnly()) after(() => notifyStaff(data));
   return error
     ? new Response(null, { status: error.message === "limited" ? 429 : 503 })
     : Response.json({ reference: data });

@@ -18,10 +18,10 @@ export default function Intake({
   if (receipt)
     return (
       <div role="status" className="panel">
-        <h2>Received</h2>Save your reference <strong>{receipt}</strong>.{" "}
+        <h2>Received</h2>Your reference <strong>{receipt}</strong>.{" "}
         {anonymous
           ? "No reply requested."
-          : "An acknowledgement has been queued."}
+          : "Your submission has been saved. Keep this reference for follow-up."}
       </div>
     );
   return (
@@ -40,6 +40,16 @@ export default function Intake({
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ path, id: id.current, ...data }),
           });
+          if (res.status === 429) {
+            fail(
+              "Too many attempts. Please wait 15 minutes before trying again.",
+            );
+            return;
+          }
+          if (res.status === 400) {
+            fail("Check required answers and email format.");
+            return;
+          }
           if (!res.ok) throw Error();
           done((await res.json()).reference);
         } catch {
@@ -51,6 +61,12 @@ export default function Intake({
         }
       }}
     >
+      {open && (
+        <p>
+          After you submit, save the reference shown here. No automatic email
+          will be sent to you.
+        </p>
+      )}
       {!open && (
         <p role="status">
           Submissions are closed while RCIL verifies its intake and email

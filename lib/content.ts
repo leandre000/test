@@ -157,7 +157,7 @@ export const pages: Record<string, [string, string, ...string[]]> = {
   ],
   privacy: [
     "Privacy",
-    "Draft for review. When intake opens, RCIL will use your details to review and reply to requests. Authorized staff handle submissions through Supabase. Resend processes correspondence. Avoid sensitive or identifiable research data. You can request correction or deletion through contact.",
+    "RCIL stores your answers in Supabase in Frankfurt so authorized staff can review your request and follow up. Resend sends staff the form type and reference number. Your answers and contact details stay out of the notification. We use temporary hashed identifiers for rate limiting. Avoid sensitive or identifiable research data. You can request correction or deletion through contact.",
     "contact",
   ],
   terms: [

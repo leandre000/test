@@ -3,7 +3,7 @@ import { pages, forms, known, funds } from "../../lib/content";
 import Course from "../course";
 import Demo from "../demo";
 import Intake from "../intake";
-import { ready } from "../../lib/server";
+import { intakeOpen } from "../../lib/server";
 import { Published, entry } from "../published";
 type Props = {
   params: Promise<{ slug: string[] }>;
@@ -45,7 +45,7 @@ export default async function Page({ params, searchParams }: Props) {
       <h1>{title}</h1>
       <p>{desc}</p>
       {known(forms, path) && (
-        <Intake path={path} open={ready()} fund={(await searchParams).fund} />
+        <Intake path={path} open={intakeOpen()} fund={(await searchParams).fund} />
       )}
       {path === "learn/think-before-you-prompt" && <Course />}
       {path === "ai-companion" && <Demo />}
@@ -71,3 +71,4 @@ export default async function Page({ params, searchParams }: Props) {
     </div>
   );
 }
+

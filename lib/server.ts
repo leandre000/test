@@ -51,3 +51,13 @@ export async function identity() {
         .aal === "aal2",
   };
 }
+import { staffMode } from "./staff-mode";
+import { createHmac } from "node:crypto";
+export const staffOnly = () => configured() && staffMode(env);
+export const intakeOpen = () => ready() || staffOnly();
+export function rateKey() {
+  return (
+    env.RATE_LIMIT_HMAC_SECRET ||
+    createHmac("sha256", config.secret!).update("rcil.intake.rate.v1").digest()
+  );
+}
