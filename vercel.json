@@ -1,1 +1,1 @@
-{}
+{"buildCommand":"npm run build && node verify-mail.mjs"}
