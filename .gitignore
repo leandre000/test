@@ -1,0 +1,12 @@
+kit/
+RCIL*
+.env*
+!.env.example
+node_modules/
+.next/
+*.tsbuildinfo
+.vercel/
+*.log
+test-results/
+.local/
+pnpm-lock.yaml
