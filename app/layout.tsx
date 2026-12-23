@@ -1,6 +1,8 @@
 import "./style.css";
+import Menu from "./menu";
 import { Heart, ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
+export const viewport = { themeColor: "#0d3b6b" };
 export const metadata = {
   metadataBase: new URL(process.env.APP_URL || "https://rcil-lab.vercel.app"),
   twitter: { card: "summary_large_image", images: ["/opengraph-image.png"] },
@@ -56,15 +58,14 @@ export default function Layout({ children }: { children: ReactNode }) {
                   {n}
                 </a>
               ))}
-              <details>
-                <summary>Explore</summary>
+              <Menu label="Explore">
                 <aside>
                   <a href="/learn">Learning</a>
                   <a href="/research">Research</a>
                   <a href="/universities">Universities</a>
                   <a href="/workspace">Workspace</a>
                 </aside>
-              </details>
+              </Menu>
             </nav>
             <a className="donate" href="/support">
               <Heart size={17} />
@@ -73,8 +74,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             <a className="btn" href="/apply">
               Apply <ArrowUpRight size={17} />
             </a>
-            <details className="mobile">
-              <summary>Menu</summary>
+            <Menu label="Menu" mobile>
               <aside>
                 {[
                   ...links,
@@ -89,7 +89,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                   </a>
                 ))}
               </aside>
-            </details>
+            </Menu>
           </div>
         </header>
         <main id="main">{children}</main>
