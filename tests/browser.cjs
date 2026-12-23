@@ -14,6 +14,15 @@ const assert = require("node:assert/strict");
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/", { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
+      assert(
+        await page.locator(".hero h1 em").evaluate((phrase) => {
+          const title = getComputedStyle(phrase.parentElement);
+          const accent = getComputedStyle(phrase);
+          return ["fontFamily", "fontWeight", "fontStyle", "fontSize"].every(
+            (key) => title[key] === accent[key],
+          ) && phrase.getBoundingClientRect().right <= innerWidth;
+        }),
+      );
       assert.equal(await page.locator(".brand img").count(), 2);
       assert(
         await page
