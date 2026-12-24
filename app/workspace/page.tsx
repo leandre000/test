@@ -26,7 +26,16 @@ export default async function Workspace() {
                 {c.kind} · {c.status} · {c.id}
               </p>
             ))}
-      <Enroll action={enroll} />
+      {user.enrolled || user.admin ? (
+        <p className="panel">
+          Authenticator verified.{" "}
+          {!user.admin && (
+            <a href="/sign-in">Sign in with your six-digit code</a>
+          )}
+        </p>
+      ) : (
+        <Enroll action={enroll} />
+      )}
       <form
         action={async () => {
           "use server";

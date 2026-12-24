@@ -5,14 +5,23 @@ export default function Enroll({
 }: {
   action: (prev: string, input: FormData) => Promise<string>;
 }) {
-  const [result, submit, pending] = useActionState(action, "");
+  const [state, submit, pending] = useActionState(
+    async (prev: { key: string; error: string }, form: FormData) => {
+      const response = await action("", form);
+      return response.startsWith("key:")
+        ? { key: response, error: "" }
+        : { key: prev.key, error: response };
+    },
+    { key: "", error: "" },
+  );
+  const result = state.key;
   return (
     <details className="panel">
       <summary>Set up an authenticator</summary>
       <p>
-        For a new account without MFA. Confirm your password, enter the setup
-        key in your authenticator app and verify its six-digit code. Keep the
-        key private.
+        {result
+          ? "Add the setup key to your authenticator app. Enter your password again and the latest six-digit code. Keep the key private."
+          : "Enter your RCIL password to generate a setup key."}
       </p>
       <form action={submit}>
         <label>
@@ -35,9 +44,8 @@ export default function Enroll({
               <input name="code" pattern="[0-9]{6}" required />
             </label>
           </>
-        ) : (
-          <p role="status">{result}</p>
-        )}
+        ) : null}
+        {state.error && <p role="alert">{state.error}</p>}
         <button className="btn" disabled={pending}>
           {result.startsWith("key:") ? "Verify" : "Start setup"}
         </button>

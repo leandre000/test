@@ -1,38 +1,54 @@
 "use server";
 import { auth, identity } from "./server";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { enrollmentError } from "./enrollment-error";
+
 export async function enroll(previous: string, input: FormData) {
   const u = await identity();
-  const fail = "Setup failed. Check your credentials or ask the team for help.";
-  if (!u) return fail;
+  if (!u || u.enrolled) redirect("/sign-in");
   const client = auth();
   const { data, error } = await client.auth.signInWithPassword({
     email: u.email,
-    password: String(input.get("password")),
+    password: String(input.get("password") ?? ""),
   });
-  if (
-    error ||
-    data.user.id !== u.id ||
-    data.user.factors?.some((f) => f.status === "verified")
-  )
-    return fail;
+  if (error) return enrollmentError(error.code, error.status);
+  if (!data.user || data.user.id !== u.id || !data.session)
+    redirect("/sign-in");
+  const factors = await client.auth.mfa.listFactors();
+  if (factors.error)
+    return enrollmentError(factors.error.code, factors.error.status);
+  if (factors.data.all.some((f) => f.status === "verified"))
+    redirect("/sign-in");
   if (input.has("factor")) {
-    const result = await client.auth.mfa.challengeAndVerify({
-      factorId: String(input.get("factor")),
-      code: String(input.get("code")),
+    const factorId = String(input.get("factor"));
+    const code = String(input.get("code")).trim();
+    if (!/^[0-9]{6}$/.test(code))
+      return enrollmentError("mfa_verification_failed");
+    const result = await client.auth.mfa.challengeAndVerify({ factorId, code });
+    if (result.error)
+      return enrollmentError(result.error.code, result.error.status);
+    (await cookies()).set("rcil", result.data.access_token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 3300,
     });
-    if (!result.data) return fail;
-    (await cookies()).delete("rcil");
-    return "Verified. Sign in again with your code.";
+    redirect("/workspace");
   }
-  for (const f of data.user.factors || [])
-    if (f.status === "unverified")
-      await client.auth.mfa.unenroll({ factorId: f.id });
+  for (const f of factors.data.all) {
+    if (f.status !== "unverified" || f.factor_type !== "totp") continue;
+    const removed = await client.auth.mfa.unenroll({ factorId: f.id });
+    if (removed.error && removed.error.code !== "mfa_factor_not_found")
+      return enrollmentError(removed.error.code, removed.error.status);
+  }
   const result = await client.auth.mfa.enroll({
     factorType: "totp",
     issuer: "RCIL",
+    friendlyName: "RCIL " + crypto.randomUUID().slice(0, 8),
   });
-  return result.data
-    ? "key:" + result.data.id + ":" + result.data.totp.secret
-    : fail;
+  if (result.error)
+    return enrollmentError(result.error.code, result.error.status);
+  return "key:" + result.data.id + ":" + result.data.totp.secret;
 }

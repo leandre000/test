@@ -45,6 +45,7 @@ export async function identity() {
   return {
     id: user.id,
     email: user.email,
+    enrolled: user.factors?.some((f) => f.status === "verified") ?? false,
     admin:
       !!data &&
       JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString())
