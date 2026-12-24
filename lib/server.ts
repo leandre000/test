@@ -1,3 +1,4 @@
+import { emailEligible, matches, tag } from "./email-proof";
 import { databaseConfig } from "./provider-config";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
@@ -42,14 +43,29 @@ export async function identity() {
     .select("id")
     .eq("id", user.id)
     .maybeSingle();
+  const enrolled = user.factors?.some((f) => f.status === "verified") ?? false;
+  const emailAccess = emailEligible(
+    user.email,
+    env.RCIL_STAFF_NOTIFICATION_EMAIL,
+    !!data,
+    enrolled,
+  );
+  const emailVerified =
+    emailAccess &&
+    matches(
+      tag(rateKey(), "verified", token, user.email),
+      (await cookies()).get("rcil-email")?.value,
+    );
   return {
+    emailAccess,
     id: user.id,
     email: user.email,
     enrolled: user.factors?.some((f) => f.status === "verified") ?? false,
     admin:
-      !!data &&
-      JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString())
-        .aal === "aal2",
+      emailVerified ||
+      (!!data &&
+        JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString())
+          .aal === "aal2"),
   };
 }
 import { staffMode } from "./staff-mode";

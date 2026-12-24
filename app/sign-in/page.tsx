@@ -63,7 +63,7 @@ export default async function Login({
             <input type="password" name="password" required />
           </label>
           <label>
-            Authenticator code if enrolled
+            Authenticator app code (leave blank for email verification)
             <input name="code" autoComplete="one-time-code" />
           </label>
           {(await searchParams).error && (

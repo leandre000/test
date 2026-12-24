@@ -21,6 +21,7 @@ export async function enroll(
 async function submitEnrollment(input: FormData) {
   const u = await identity();
   if (!u) redirect("/sign-in?expired=1");
+  if (u.emailAccess) redirect("/workspace");
   if (u.enrolled) redirect("/sign-in?mfa=1");
   const client = auth();
   const { data, error } = await client.auth.signInWithPassword({
