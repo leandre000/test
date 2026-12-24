@@ -3,7 +3,11 @@ import { enroll } from "../../lib/enroll";
 import { identity, db } from "../../lib/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-export default async function Workspace() {
+export default async function Workspace({
+  searchParams,
+}: {
+  searchParams: Promise<{ setup?: string }>;
+}) {
   const user = await identity();
   if (!user) redirect("/sign-in");
   const { data, error } = await db()
@@ -34,7 +38,10 @@ export default async function Workspace() {
           )}
         </p>
       ) : (
-        <Enroll action={enroll} />
+        <Enroll
+          action={enroll}
+          expanded={(await searchParams).setup === "authenticator"}
+        />
       )}
       <form
         action={async () => {

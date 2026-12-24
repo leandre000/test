@@ -15,9 +15,10 @@ async function login(form: FormData) {
     (f) => f.status === "verified" && f.factor_type === "totp",
   );
   if (factor) {
+    if (!String(form.get("code") ?? "").trim()) redirect("/sign-in?mfa=1");
     const result = await client.auth.mfa.challengeAndVerify({
       factorId: factor.id,
-      code: String(form.get("code")),
+      code: String(form.get("code")).trim(),
     });
     if (!result.data) redirect("/sign-in?error=1");
     token = result.data.access_token;
@@ -34,11 +35,22 @@ async function login(form: FormData) {
 export default async function Login({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; expired?: string; mfa?: string }>;
 }) {
   return (
     <div className="wrap article">
       <h1>Sign in</h1>
+      {(await searchParams).expired && (
+        <p role="alert">
+          Your session expired. Sign in again to continue setup.
+        </p>
+      )}
+      {(await searchParams).mfa && (
+        <p role="alert">
+          Your authenticator is already set up. Sign in with your password and a
+          fresh six-digit code.
+        </p>
+      )}
       {configured() ? (
         <form action={login} className="panel">
           <p>For invited accounts with a verified email address.</p>

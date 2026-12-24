@@ -1,27 +1,26 @@
 "use client";
 import { useActionState } from "react";
+import type { enroll } from "../../lib/enroll";
 export default function Enroll({
   action,
+  expanded,
 }: {
-  action: (prev: string, input: FormData) => Promise<string>;
+  action: typeof enroll;
+  expanded: boolean;
 }) {
   const [state, submit, pending] = useActionState(
-    async (prev: { key: string; error: string }, form: FormData) => {
-      const response = await action("", form);
-      return response.startsWith("key:")
-        ? { key: response, error: "" }
-        : { key: prev.key, error: response };
-    },
+    action,
     { key: "", error: "" },
+    "/workspace?setup=authenticator",
   );
   const result = state.key;
   return (
-    <details className="panel">
+    <details className="panel" open={expanded || !!result || !!state.error}>
       <summary>Set up an authenticator</summary>
       <p>
         {result
-          ? "Add the setup key to your authenticator app. Enter your password again and the latest six-digit code. Keep the key private."
-          : "Enter your RCIL password to generate a setup key."}
+          ? "Step 2 of 2. Add the setup key to your authenticator app. Enter your password again and the latest six-digit code. Keep the key private."
+          : "Step 1 of 2. Confirm your RCIL password to generate a setup key."}
       </p>
       <form action={submit}>
         <label>
@@ -41,13 +40,19 @@ export default function Enroll({
             <input type="hidden" name="factor" value={result.split(":")[1]} />
             <label>
               Authenticator code
-              <input name="code" pattern="[0-9]{6}" required />
+              <input
+                name="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                required
+              />
             </label>
           </>
         ) : null}
         {state.error && <p role="alert">{state.error}</p>}
         <button className="btn" disabled={pending}>
-          {result.startsWith("key:") ? "Verify" : "Start setup"}
+          {pending ? "Please wait…" : result ? "Verify" : "Start setup"}
         </button>
       </form>
     </details>

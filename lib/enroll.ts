@@ -4,9 +4,24 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { enrollmentError } from "./enrollment-error";
 
-export async function enroll(previous: string, input: FormData) {
+export async function enroll(
+  previous: { key: string; error: string },
+  input: FormData,
+) {
+  const response = await submitEnrollment(input);
+  if (response.startsWith("key:")) return { key: response, error: "" };
+  const key =
+    typeof previous?.key === "string" &&
+    input.has("factor") &&
+    previous.key.split(":")[1] === input.get("factor")
+      ? previous.key
+      : "";
+  return { key, error: response };
+}
+async function submitEnrollment(input: FormData) {
   const u = await identity();
-  if (!u || u.enrolled) redirect("/sign-in");
+  if (!u) redirect("/sign-in?expired=1");
+  if (u.enrolled) redirect("/sign-in?mfa=1");
   const client = auth();
   const { data, error } = await client.auth.signInWithPassword({
     email: u.email,
@@ -49,6 +64,9 @@ export async function enroll(previous: string, input: FormData) {
     friendlyName: "RCIL " + crypto.randomUUID().slice(0, 8),
   });
   if (result.error)
-    return enrollmentError(result.error.code, result.error.status);
+    return (
+      "Setup key unavailable. " +
+      enrollmentError(result.error.code, result.error.status)
+    );
   return "key:" + result.data.id + ":" + result.data.totp.secret;
 }
