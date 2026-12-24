@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
+import { forms, funds } from "../lib/content.ts";
+import { parseRequest } from "../lib/validate.ts";
 const pg = new PGlite();
 await pg.exec(
   "create schema auth; create table auth.users(id uuid primary key); create role service_role bypassrls; create role anon; create role authenticated;",
@@ -66,5 +68,51 @@ for (const role of ["anon", "authenticated"]) {
   await assert.rejects(claimStaff());
   await pg.exec("reset role");
 }
+async function checkSubmission(path, anonymous = false) {
+  const id = crypto.randomUUID();
+  const answers = Object.fromEntries(
+    forms[path][2].map((field) => [
+      field,
+      field === "Funding route" ? funds[0] : "Fixture for " + field,
+    ]),
+  );
+  const input = {
+    id,
+    path,
+    website: "",
+    message: "Local database fixture only.",
+    consent: "on",
+    ...(anonymous ? {} : { name: "Fixture", email: "fixture@example.org" }),
+    ...answers,
+  };
+  const payload = parseRequest(input);
+  assert.ok(payload, path);
+  const save = async () => {
+    const result = await pg.query("select receive_staff_case($1,$2,$3) as id", [
+      payload,
+      "host-" + id,
+      "mail-" + id,
+    ]);
+    return result.rows[0].id;
+  };
+  const reference = await save();
+  assert.equal(await save(), reference, path);
+  const saved = await pg.query(
+    "select id, kind, answers, email from cases where request_id=$1",
+    [id],
+  );
+  assert.deepEqual(
+    saved.rows,
+    [{ id: reference, kind: path, answers: input, email: input.email ?? null }],
+    path,
+  );
+  const notices = await pg.query(
+    "select state from outbox where case_id=$1 and kind='staff'",
+    [reference],
+  );
+  assert.deepEqual(notices.rows, [{ state: "queued" }], path);
+}
+for (const path of Object.keys(forms)) await checkSubmission(path);
+await checkSubmission("feedback", true);
 await pg.close();
 console.log("Database checks passed");

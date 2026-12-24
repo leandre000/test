@@ -5,18 +5,20 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "next dev --webpack",
-    "build": "next build --webpack",
-    "start": "next start",
+    "dev": "node init && next dev --webpack",
+    "build": "node init && next build --webpack",
+    "start": "node init && next start",
     "test": "node --test tests/*.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",
     "@supabase/supabase-js": "^2.121.0",
+    "dotenv": "^8.2.0",
     "lucide-react": "^1.96.0",
     "motion": "^15.0.3",
     "next": "^16.5.3",
+    "node-fetch": "^3.3.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "resend": "^6.51.0",

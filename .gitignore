@@ -1,6 +1,5 @@
 kit/
 RCIL*
-.env*
 !.env.example
 node_modules/
 .next/
@@ -13,3 +12,4 @@ pnpm-lock.yaml
 next-env.d.ts
 !/public/brand/rcil-logo.png
 !/public/brand/rcil-wordmark.png
+config.bat
