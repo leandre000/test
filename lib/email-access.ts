@@ -6,22 +6,24 @@ import { Resend } from "resend";
 import { db, identity, rateKey } from "./server";
 import { matches, tag } from "./email-proof";
 
-async function context() {
+async function context(fromLogin = false) {
   const user = await identity();
   const token = (await cookies()).get("rcil")?.value;
-  if (!user?.emailAccess || !token) redirect("/sign-in");
+  if (!user || !token) redirect("/sign-in?expired=1");
+  if (!user.emailAccess)
+    redirect(fromLogin ? "/workspace?mail=unavailable" : "/sign-in");
   if (user.admin) redirect("/admin");
   return { user, token, key: rateKey(), store: db().from("throttle") };
 }
-export async function sendCode() {
-  const { user, token, key, store } = await context();
+export async function sendCode(fromLogin = false) {
+  const { user, token, key, store } = await context(fromLogin === true);
   const env = process.env;
   if (
     !env.RESEND_API_KEY ||
     !env.RCIL_EMAIL_FROM ||
     env.VERCEL_ENV !== "production"
   )
-    redirect("/workspace?mail=failed");
+    redirect("/workspace?mail=config");
   const now = Date.now();
   const prefix = "staff-" + tag(key, "recipient", user.id) + "-";
   const bucket = prefix + Math.floor(now / 120000);
@@ -31,12 +33,13 @@ export async function sendCode() {
     redirect(
       error.code === "23505"
         ? "/workspace?mail=limit"
-        : "/workspace?mail=failed",
+        : "/workspace?mail=storage",
     );
   const code = randomInt(10000000, 100000000).toString();
   const nonce = randomUUID();
   const proof = tag(key, "code", token, bucket, nonce, code);
-  const sent = await new Resend(env.RESEND_API_KEY).emails.send({
+  const provider = new Resend(env.RESEND_API_KEY);
+  const request = {
     from: env.RCIL_EMAIL_FROM,
     to: user.email,
     subject: "RCIL staff sign-in code",
@@ -44,8 +47,21 @@ export async function sendCode() {
       "Your RCIL sign-in code is " +
       code +
       ". It expires in 10 minutes. Do not share it. If you did not request this code, change your RCIL password.",
-  });
-  if (sent.error || !sent.data?.id) redirect("/workspace?mail=failed");
+  };
+  let accepted = false;
+  for (let i = 0; i < 2; i++) {
+    try {
+      const sent = await provider.emails.send(request, {
+        idempotencyKey: nonce,
+      });
+      if (sent.data?.id) {
+        accepted = true;
+        break;
+      }
+      if (sent.error?.statusCode && sent.error.statusCode < 500) break;
+    } catch {}
+  }
+  if (!accepted) redirect("/workspace?mail=provider");
   (await cookies()).set("rcil-challenge", [bucket, nonce, proof].join("."), {
     httpOnly: true,
     secure: true,

@@ -1,3 +1,5 @@
+import Submit from "./submit";
+import { sendCode } from "../../lib/email-access";
 import { auth, configured } from "../../lib/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -6,7 +8,7 @@ async function login(form: FormData) {
   if (!configured()) redirect("/sign-in");
   const client = auth();
   const { data, error } = await client.auth.signInWithPassword({
-    email: String(form.get("email")),
+    email: String(form.get("email")).trim(),
     password: String(form.get("password")),
   });
   if (error || !data.session) redirect("/sign-in?error=1");
@@ -30,6 +32,15 @@ async function login(form: FormData) {
     path: "/",
     maxAge: 3300,
   });
+  if (
+    !factor &&
+    data.user.email_confirmed_at &&
+    data.user.email &&
+    data.user.email.toLowerCase() ===
+      process.env.RCIL_STAFF_NOTIFICATION_EMAIL?.toLowerCase()
+  ) {
+    await sendCode(true);
+  }
   redirect("/workspace");
 }
 export default async function Login({
@@ -53,7 +64,10 @@ export default async function Login({
       )}
       {configured() ? (
         <form action={login} className="panel">
-          <p>For invited accounts with a verified email address.</p>
+          <p>
+            For staff using email verification, signing in sends an eight-digit
+            code to your inbox.
+          </p>
           <label>
             Email
             <input type="email" name="email" required />
@@ -62,14 +76,17 @@ export default async function Login({
             Password
             <input type="password" name="password" required />
           </label>
-          <label>
-            Authenticator app code (leave blank for email verification)
-            <input name="code" autoComplete="one-time-code" />
-          </label>
+          <details open={!!(await searchParams).mfa}>
+            <summary>Already using an authenticator app?</summary>
+            <label>
+              Authenticator app code
+              <input name="code" autoComplete="one-time-code" />
+            </label>
+          </details>
           {(await searchParams).error && (
             <p role="alert">Check your credentials and authenticator code.</p>
           )}
-          <button className="btn">Sign in</button>
+          <Submit label="Sign in" busy="Signing in…" />
         </form>
       ) : (
         <p>Account access is not open yet.</p>

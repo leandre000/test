@@ -1,3 +1,4 @@
+import Submit from "../sign-in/submit";
 import { sendCode, verifyCode } from "../../lib/email-access";
 import Enroll from "./enroll";
 import { enroll } from "../../lib/enroll";
@@ -20,6 +21,11 @@ export default async function Workspace({
   return (
     <div className="wrap article">
       <h1>Your workspace</h1>
+      {mail === "unavailable" && (
+        <p role="alert">
+          Staff access could not be confirmed. No email was sent.
+        </p>
+      )}
       {user.admin && <a href="/admin">Open staff console</a>}
       <a href="/learn">Learning →</a>
       <h2>Your requests</h2>
@@ -38,11 +44,11 @@ export default async function Workspace({
         ) : (
           <section className="panel">
             <h2>Verify your email</h2>
-            <p>Send a one-time code to {user.email} to open the staff inbox.</p>
+            <p>Enter the eight-digit code sent to {user.email}.</p>
             {mail === "sent" && (
               <p role="status">
-                Check your inbox and spam folder. The code expires in 10
-                minutes.
+                Email accepted by Resend. Check your inbox and spam folder. The
+                code expires in 10 minutes.
               </p>
             )}
             {mail === "limit" && (
@@ -50,9 +56,18 @@ export default async function Workspace({
                 Use the last code or wait two minutes before requesting another.
               </p>
             )}
-            {mail === "failed" && (
+            {mail === "config" && (
+              <p role="alert">Email delivery is not configured.</p>
+            )}
+            {mail === "storage" && (
               <p role="alert">
-                Could not send a code. Please try again in two minutes.
+                Could not register this code. No email was sent.
+              </p>
+            )}
+            {mail === "provider" && (
+              <p role="alert">
+                Resend did not confirm delivery of the code. Please try again in
+                two minutes.
               </p>
             )}
             {mail === "invalid" && (
@@ -61,8 +76,11 @@ export default async function Workspace({
                 after five attempts.
               </p>
             )}
-            <form action={sendCode}>
-              <button className="btn">Send email code</button>
+            <form action={sendCode.bind(null, false)}>
+              <Submit
+                label={mail === "sent" ? "Resend code" : "Send email code"}
+                busy="Sending code…"
+              />
             </form>
             <form action={verifyCode}>
               <label>
@@ -75,7 +93,7 @@ export default async function Workspace({
                   required
                 />
               </label>
-              <button className="btn">Open staff inbox</button>
+              <Submit label="Open staff inbox" busy="Verifying…" />
             </form>
           </section>
         )
